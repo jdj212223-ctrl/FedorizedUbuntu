@@ -67,6 +67,11 @@ jobs:
           dpkg --audit
           ! systemctl is-active fedorizedubuntu-bus.service
           ! test -e /usr/local/bin/dnf
+      - name: If anything failed, what the bus said
+        if: failure()
+        run: |
+          systemctl status fedorizedubuntu-bus.service --no-pager || true
+          sudo journalctl -u fedorizedubuntu-bus.service --no-pager | tail -50 || true
       - name: Remove and purge the package
         run: |
           sudo apt-get purge -y fedorizedubuntu

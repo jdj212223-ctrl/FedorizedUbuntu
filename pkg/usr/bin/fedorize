@@ -168,6 +168,8 @@ EOF
   prepare_fedora
   sync_admins
 
+  # On from here: even if something below fails, `fedorize off` puts back whatever was changed.
+  date > "$ON"
   say "Gently placing apt under the bed (it's fine, it has snacks)"
   local f
   for f in /usr/bin/apt /usr/bin/apt-* /usr/bin/aptitude* /usr/bin/dpkg /usr/bin/dpkg-* /usr/sbin/dpkg-* \
@@ -204,7 +206,6 @@ EOF
   bus_start
   say "Merging the two. Fedora on top, Ubuntu underneath, like a fedora on a penguin"
   "$LIB/sync"
-  date > "$ON"
   echo
   echo "Congratulations! It's a Fedora. (The Ubuntu is fine, it's resting underneath.)"
   echo "Open a new terminal, then try:   sudo dnf install cowsay && cowsay moo"
