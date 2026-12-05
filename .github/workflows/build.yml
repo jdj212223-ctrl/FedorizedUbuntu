@@ -6,6 +6,80 @@ on:
     tags: ["v*"]
   pull_request:
   release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint (bash -n)
+        run: for f in pkg/usr/bin/fedorize pkg/usr/lib/fedorizedubuntu/* pkg/DEBIAN/p*; do bash -n "$f"; done
+      - name: Build the .deb
+        run: sh build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fedorizedubuntu-deb
+          path: fedorizedubuntu_*_all.deb
+
+  # The real thing, on a real Ubuntu with systemd: install, fedorize, check everything, unfedorize, check again.
+  fedorize-a-real-ubuntu:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: fedorizedubuntu-deb
+      - name: Install it with apt
+        run: sudo apt-get install -y ./fedorizedubuntu_*_all.deb
+      - name: sudo fedorize on
+        run: sudo fedorize on -y
+      - name: It's Fedora now
+        run: |
+          set -x
+          fedorize status
+          grep -q '^ID=fedora' /etc/os-release
+          test "$(lsb_release -is)" = Fedora
+          test -e /etc/redhat-release
+          ! apt install hello            # the joke apt refuses
+          ! dpkg -l                       # so does dpkg
+          systemctl is-active fedorizedubuntu-bus.service
+          test -S /var/lib/fedorizedubuntu/fedora/run/dbus/system_bus_socket
+      - name: dnf install works, and the result is a normal command (as root and as the runner user)
+        run: |
+          sudo dnf install -y -q cowsay
+          . /etc/profile.d/fedorizedubuntu.sh
+          sudo -E env PATH="$PATH" cowsay "fedorized as root"
+          cowsay "fedorized as $(whoami)"
+          rpm -q cowsay
+      - name: sudo fedorize off
+        run: sudo fedorize off
+      - name: It's Ubuntu again
+        run: |
+          set -x
+          hash -r
+          grep -q '^ID=ubuntu' /etc/os-release
+          test "$(lsb_release -is)" = Ubuntu
+          ! test -e /etc/redhat-release
+          apt --version
+          dpkg --audit
+          ! systemctl is-active fedorizedubuntu-bus.service
+          ! test -e /usr/local/bin/dnf
+      - name: If anything failed, what the bus said
+        if: failure()
+        run: |
+          systemctl status fedorizedubuntu-bus.service --no-pager || true
+          sudo journalctl -u fedorizedubuntu-bus.service --no-pager | tail -50 || true
+      - name: Remove and purge the package
+        run: |
+          sudo apt-get purge -y fedorizedubuntu
+          ! test -e /var/lib/fedorizedubuntu
+
+  release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: fedorize-a-real-ubuntu
     runs-on: ubuntu-latest
