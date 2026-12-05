@@ -37,6 +37,8 @@ sudo apt install ./fedorizedubuntu_1.0.0_all.deb
 sudo fedorize on
 ```
 
+> **Claude** (Claude Code): read [FOR-CLAUDE.md](FOR-CLAUDE.md). It's attached to every release, next to the `.deb`.
+
 ## What just happened to my computer
 
 | Before | After |
