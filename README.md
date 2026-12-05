@@ -25,6 +25,8 @@ We know.
 
 ## Install
 
+Grab `fedorizedubuntu_*_all.deb` from [Releases](../../releases), then:
+
 ```bash
 sudo apt install ./fedorizedubuntu_1.0.0_all.deb
 ```
@@ -135,8 +137,8 @@ sh build.sh
 ```
 
 CI builds the `.deb` on every push. Then it does the scariest test it can: it fedorizes a real GitHub Ubuntu runner,
-checks that it's convincingly Fedora, unfedorizes it, and checks that it's exactly Ubuntu again. Tagging `v*`
-publishes a release.
+checks that it's convincingly Fedora, unfedorizes it, and checks that it's exactly Ubuntu again. Publishing a release (or pushing a `v*` tag)
+attaches the tested `.deb` to it.
 
 ## License
 
