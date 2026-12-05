@@ -1,0 +1,24 @@
+#!/bin/bash
+# What apt, apt-get, aptitude and dpkg say while FedorizedUbuntu is on. (The real ones are parked, safe and sound:
+# sudo fedorize off brings them back.)
+me=${0##*/}
+lines=(
+  "$me? Never heard of her."
+  "$me has been fedorized. It's in a better place now (/var/lib/fedorizedubuntu/parked)."
+  "E: Could not open lock file /var/lib/dpkg/lock - this is a Fedora household now"
+  "$me left to start a new life as a .deb collector. It will not be returning your calls."
+  "Sorry, $me is on a mandatory vacation. Its replacement, dnf, is very excited to meet you."
+  "This command is no longer accepting .deb at this time. Please hold for the next available rpm."
+)
+echo "${lines[RANDOM % ${#lines[@]}]}" >&2
+# Translate the most common things into dnf.
+case "${1:-}" in
+  install|remove|purge|search|upgrade|update|reinstall|autoremove|info|show|list)
+    verb=$1; shift
+    case $verb in purge) verb=remove;; show) verb=info;; update) verb=check-update;; esac
+    [ "$me" = dpkg ] || echo "Did you mean:  sudo dnf $verb $*" >&2;;
+  -i|--install) echo "Did you mean:  sudo dnf install ./your-package.rpm   (.deb files are out; .rpm files are in)" >&2;;
+  -l|--list) echo "Did you mean:  rpm -qa" >&2;;
+esac
+echo "(Want $me back? sudo fedorize off)" >&2
+exit 1

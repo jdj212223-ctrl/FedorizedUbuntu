@@ -1,0 +1,4 @@
+#!/bin/bash
+# rpm here is Fedora's (FedorizedUbuntu). .deb is switched off while FedorizedUbuntu is on.
+. /usr/lib/fedorizedubuntu/common
+in_fedora rpm "$@"

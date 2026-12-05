@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+# Removing the package while FedorizedUbuntu is on: put the system back first.
+if [ "$1" = remove ] && [ -e /var/lib/fedorizedubuntu/on ]; then fedorize off || true; fi
+exit 0

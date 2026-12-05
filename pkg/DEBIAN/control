@@ -1,0 +1,13 @@
+Package: fedorizedubuntu
+Version: 1.0.0
+Architecture: all
+Maintainer: FedorizedUbuntu contributors <noreply@users.noreply.github.com>
+Depends: bash, bubblewrap, curl, python3, xz-utils, util-linux, tar, coreutils
+Section: admin
+Priority: optional
+Description: Ubuntu, but it identifies as Fedora
+ After installing, run "sudo fedorize on". It downloads the official Fedora
+ container image (checksum-verified), switches apt, dpkg and .deb off,
+ switches Fedora's dnf and rpm on, merges Fedora's programs and apps into
+ this system, makes GNOME Software Fedora's, and tells every app the system
+ is Fedora Linux. "sudo fedorize off" puts everything back.

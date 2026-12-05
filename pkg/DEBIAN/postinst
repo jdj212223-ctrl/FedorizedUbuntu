@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+  [ -d /run/systemd/system ] && systemctl daemon-reload >/dev/null 2>&1 || true
+  echo ""
+  echo "  FedorizedUbuntu is installed. Your system has no idea what is about to happen."
+  echo "  Fedorize it:     sudo fedorize on"
+  echo "  Unfedorize it:   sudo fedorize off"
+  echo ""
+fi
+exit 0

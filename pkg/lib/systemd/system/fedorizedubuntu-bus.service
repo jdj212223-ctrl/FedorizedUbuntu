@@ -1,0 +1,11 @@
+[Unit]
+Description=FedorizedUbuntu: Fedora's system bus (so Fedora apps talk to Fedora's PackageKit)
+ConditionPathExists=/var/lib/fedorizedubuntu/on
+
+[Service]
+ExecStart=/usr/lib/fedorizedubuntu/bus
+KillMode=control-group
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
