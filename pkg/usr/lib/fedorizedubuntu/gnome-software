@@ -8,6 +8,6 @@ if [ "$(id -u)" = 0 ]; then
   exec runuser -u "$SUDO_USER" -- env DISPLAY="${DISPLAY:-}" WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-}" XAUTHORITY="${XAUTHORITY:-}" \
     XDG_RUNTIME_DIR="/run/user/$(id -u "$SUDO_USER")" "$0" "$@"
 fi
-[ -S "$ROOT/run/dbus/system_bus_socket" ] || {
+bus_running || {
   echo "fedorize: Fedora's system bus isn't running. Start it: sudo fedorize bus start" >&2; exit 1; }
 as_user_in_fedora dbus-run-session -- gnome-software "$@"

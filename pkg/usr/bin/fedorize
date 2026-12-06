@@ -134,7 +134,8 @@ link_cmd() {  # link_cmd /usr/local/bin/dnf /usr/lib/fedorizedubuntu/dnf
 bus_start() {
   if has_systemd; then systemctl enable --now fedorizedubuntu-bus.service >/dev/null 2>&1 || systemctl start fedorizedubuntu-bus.service
   else
-    [ -s "$STATE/bus.pgid" ] && kill -0 -- "-$(cat "$STATE/bus.pgid")" 2>/dev/null && return 0
+    bus_running && return 0
+    rm -f "$ROOT/run/dbus/system_bus_socket"
     setsid "$LIB/bus" >/dev/null 2>&1 < /dev/null & echo $! > "$STATE/bus.pgid"
   fi
   local i; for i in $(seq 50); do [ -S "$ROOT/run/dbus/system_bus_socket" ] && return 0; sleep 0.2; done
@@ -142,7 +143,8 @@ bus_start() {
 }
 bus_stop() {
   if has_systemd; then systemctl disable --now fedorizedubuntu-bus.service >/dev/null 2>&1 || true; fi
-  if [ -s "$STATE/bus.pgid" ]; then kill -- "-$(cat "$STATE/bus.pgid")" 2>/dev/null || true; rm -f "$STATE/bus.pgid"; fi
+  if bus_running && [ -s "$STATE/bus.pgid" ]; then kill -- "-$(cat "$STATE/bus.pgid")" 2>/dev/null || true; fi
+  rm -f "$STATE/bus.pgid"
   rm -f "$ROOT/run/dbus/system_bus_socket"
 }
 
@@ -249,7 +251,7 @@ cmd_purge() {
 cmd_status() {
   if [ -e "$ON" ]; then echo "FedorizedUbuntu $FB_VERSION: ON since $(cat "$ON")"; else echo "FedorizedUbuntu $FB_VERSION: off"; fi
   if fedora_ready; then grep -E '^PRETTY_NAME=' "$ROOT/usr/lib/os-release" | cut -d'"' -f2 | sed 's/^/Fedora side: /'; else echo "Fedora side: not downloaded"; fi
-  [ -S "$ROOT/run/dbus/system_bus_socket" ] && echo "Fedora system bus: running" || echo "Fedora system bus: stopped"
+  if bus_running; then echo "Fedora system bus: running"; else echo "Fedora system bus: stopped (sudo fedorize bus start)"; fi
   if [ -e "$PARK/usr/bin/apt" ]; then echo "apt: under the bed   dpkg: under the bed   (sudo fedorize off to get them out)"
   else echo "apt: here   dpkg: here"; fi
   echo "This system says it is: $(. /etc/os-release; echo "$PRETTY_NAME")"

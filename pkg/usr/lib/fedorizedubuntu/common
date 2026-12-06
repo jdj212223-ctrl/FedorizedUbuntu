@@ -43,3 +43,11 @@ in_fedora() {
   fedora_ready || { echo "fedorize: Fedora isn't set up yet. Run: sudo fedorize on" >&2; exit 1; }
   if [ "$(id -u)" = 0 ]; then as_root_in_fedora "$@"; else as_user_in_fedora "$@"; fi
 }
+
+# Fedora's system bus is really running (not just a socket file left behind by a restart).
+bus_running() {
+  [ -S "$ROOT/run/dbus/system_bus_socket" ] || return 1
+  if [ -d /run/systemd/system ] && systemctl is-active -q fedorizedubuntu-bus.service 2>/dev/null; then return 0; fi
+  local g; g=$(cat "$STATE/bus.pgid" 2>/dev/null) || return 1
+  [ -n "$g" ] && grep -q "fedorizedubuntu/bus" "/proc/$g/cmdline" 2>/dev/null
+}
